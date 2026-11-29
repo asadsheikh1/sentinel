@@ -81,6 +81,11 @@ services:
       - "127.0.0.1:4317:4317"   # OTLP gRPC (direct, dev/tests only)
       - "127.0.0.1:4318:4318"   # OTLP HTTP (direct, dev/tests only)
     mem_limit: 768m # 512m OOM-looped on unsampled traces; sampled, it peaked at 307 MB over 2 h
+    environment:
+      # Go's GC ignores the container limit by default. A Badger compaction took Jaeger
+      # from ~200 MB to the 768m limit and it was OOM-killed (2026-11-29), so make the GC
+      # work harder well before the limit.
+      GOMEMLIMIT: 600MiB
     restart: unless-stopped
     networks: [telemetry]
 

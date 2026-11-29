@@ -7,7 +7,7 @@ How well SENTINEL detects real faults in a real system, measured, not claimed ([
 | `scenarios/S01…S16/scenario.yaml` | One fault each: how to inject it, how to recover, what detection should see, and the ground truth for root cause. Schema: [`sentinel/evals/scenario.py`](../backend/src/sentinel/evals/scenario.py) |
 | `host/` | The **AVIRO host**: a disposable Ubuntu 24.04 machine running AVIRO in its own container engine, on its own disk |
 | `results/<date>_<sha>_detection/` | Committed results. `config.json` (git SHA, machine, settings), `per_run.jsonl` (every run), `metrics.json`, `report.md` |
-| `fixtures/<scenario>/run<n>.json.gz` | The telemetry around each fault (Loki, Prometheus, Jaeger responses), recorded for replay by later steps. Gzip-compressed: `FixtureTelemetryAdapter` reads and writes `.gz` paths |
+| `fixtures/<scenario>/run<n>.json.gz` | The telemetry around each fault (Loki, Prometheus, Jaeger responses), recorded for replay by later steps. Gzip-compressed: `FixtureTelemetryAdapter` reads and writes `.gz` paths. `run1` was re-recorded on 2026-11-28/29 after the Jaeger fix and has traces for every scenario that names a service (S08, S15 and S16 name none). Most `run2`/`run3` files have no traces: Jaeger was crashing when they were recorded |
 
 ## The environment
 
