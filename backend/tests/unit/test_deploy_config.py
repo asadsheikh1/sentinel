@@ -37,6 +37,13 @@ def test_memory_limits_within_budget() -> None:
     assert total <= BUDGET_MIB, f"{total} MiB > {BUDGET_MIB} MiB"
 
 
+def test_jaeger_gc_soft_limit_is_below_its_container_limit() -> None:
+    jaeger = _services()["jaeger"]
+    soft = re.fullmatch(r"(\d+)MiB", jaeger["environment"]["GOMEMLIMIT"])
+    assert soft, "GOMEMLIMIT must be set in MiB"
+    assert int(soft.group(1)) <= 0.8 * _mib(jaeger["mem_limit"])
+
+
 def test_ports_bound_to_localhost_only() -> None:
     for name, svc in _services().items():
         for port in svc.get("ports", []):
