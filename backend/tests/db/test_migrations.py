@@ -42,6 +42,9 @@ EXPECTED_TABLES = {
     "entity_relations",
     "llm_calls",
     "llm_call_payloads",
+    "investigations",
+    "investigation_steps",
+    "evidence",
     "alembic_version",
 }
 

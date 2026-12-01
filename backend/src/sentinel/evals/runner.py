@@ -25,13 +25,14 @@ import time
 from collections.abc import Callable
 from dataclasses import asdict, dataclass, field
 from datetime import UTC, datetime, timedelta
+from functools import partial
 from pathlib import Path
 from typing import Any
 
 import structlog
 
 from sentinel.config import Settings
-from sentinel.evals import metrics
+from sentinel.evals import evidence, metrics
 from sentinel.evals.client import SentinelClient, short_id
 from sentinel.evals.host import AviroHost, HostError
 from sentinel.evals.scenario import (
@@ -78,6 +79,8 @@ class SuiteConfig:
     cooldown_max_s: float = 900
     healthy_timeout_s: float = 300
     record_fixtures: bool = True
+    collect_evidence: bool = True
+    evidence_timeout_s: float = 420  # the worker waits 90 s, then collects
     locustfile: Path = Path("locustfile.py")
 
 
@@ -449,6 +452,8 @@ class Runner:
                  "starts_at": s["starts_at"], "alertname": s.get("labels", {}).get("alertname")}
                 for s in self.environment_signals(fault_start, env_entities)
             ]  # fmt: skip
+            if self.cfg.collect_evidence:
+                record["evidence"] = self.collect_evidence(scenario, repeat, incidents, expected)
             if self.cfg.record_fixtures:
                 record["fixtures"] = self.record_fixtures(
                     scenario, repeat, fault_start, observe_end
@@ -491,6 +496,52 @@ class Runner:
             "score": asdict(score),
         }
         return record
+
+    # ============================================================ evidence
+    def collect_evidence(
+        self,
+        scenario: Scenario,
+        repeat: int,
+        incidents: list[metrics.IncidentObs],
+        expected: metrics.Expected,
+    ) -> dict[str, Any]:
+        """Wait for the matching incidents' investigations, then save and score their evidence.
+
+        Matching: in this environment and, when an incident is expected, involving an
+        expected entity (the same rule as a true positive). Negative scenarios save
+        the evidence of any incident they had, but require none.
+        """
+        matching = [
+            i
+            for i in incidents
+            if i.in_environment
+            and (not expected.expect_incident or metrics.involves(i, expected.entities))
+        ]
+
+        def finished(incident_id: str) -> bool:
+            invs = self.api.investigations(incident_id)
+            return bool(invs) and invs[0]["status"] in ("succeeded", "degraded", "failed")
+
+        bundle: dict[str, Any] = {"scenario": scenario.id, "repeat": repeat, "incidents": []}
+        observed = []
+        for incident in matching:
+            wait_for(partial(finished, incident.id), self.cfg.evidence_timeout_s, every_s=10)
+            detail = self.api.incident(incident.id)
+            invs = self.api.investigations(incident.id)
+            items = self.api.evidence(incident.id)
+            observed.append(evidence.observation(detail, invs, items))
+            bundle["incidents"].append(
+                {"incident": detail, "investigations": invs, "evidence": items}
+            )
+        score = evidence.score_evidence(scenario.ground_truth.evidence_kinds, observed)
+        path: str | None = None
+        if matching:
+            target = self.cfg.fixtures_dir / scenario.id / f"run{repeat}.evidence.json.gz"
+            evidence.save(target, bundle)
+            path = str(target.relative_to(self.cfg.fixtures_dir.parent.parent))
+        if score.missing:
+            log.warning("eval_evidence_missing", scenario=scenario.id, missing=score.missing)
+        return evidence.as_record(score, path, observed)
 
     # ============================================================ fixtures
     def record_fixtures(

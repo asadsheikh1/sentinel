@@ -137,6 +137,29 @@
 
 **Indexes:** `ix_events_occurred_at` (events.occurred_at); `ix_events_type_occurred_at` (events.type, events.occurred_at)
 
+## `evidence`
+
+| Column | Type | Null | Default | Key / reference |
+|---|---|---|---|---|
+| `incident_id` | UUID | no |  | → `incidents.id` ON DELETE CASCADE |
+| `investigation_id` | UUID | yes |  | → `investigations.id` ON DELETE SET NULL |
+| `seq` | INTEGER | no |  |  |
+| `kind` | TEXT | no |  |  |
+| `entity_id` | UUID | yes |  | → `entities.id` ON DELETE SET NULL |
+| `summary` | TEXT | no |  |  |
+| `source` | JSONB | no | `'{}'::jsonb` |  |
+| `payload` | JSONB | no | `'{}'::jsonb` |  |
+| `truncated` | BOOLEAN | no | `false` |  |
+| `redactions` | JSONB | no | `'{}'::jsonb` |  |
+| `suspicious_content` | BOOLEAN | no | `false` |  |
+| `collected_by` | TEXT | no | `collector` |  |
+| `created_at` | TIMESTAMP WITH TIME ZONE | no | `now()` |  |
+| `id` | UUID | no | app: `uuid7()` | PK |
+
+**Checks:** `collected_by IN ('collector', 'followup', 'code_investigator')`; `kind IN ('log_excerpt', 'error_group', 'metric_series', 'metric_comparison', 'trace', 'deployment', 'probe_history', 'telemetry_gap', 'change_event', 'affected_entities', 'commit', 'diff', 'code_excerpt', 'similar_incident', 'test_result')`; `octet_length(payload::text) <= 98304`; `seq >= 1`; `char_length(summary) BETWEEN 1 AND 500`
+
+**Indexes:** `ix_evidence_investigation_id` (evidence.investigation_id)
+
 ## `health_checks`
 
 | Column | Type | Null | Default | Key / reference |
@@ -186,7 +209,7 @@
 | `actor` | TEXT | no |  |  |
 | `data` | JSONB | no | `'{}'::jsonb` |  |
 
-**Checks:** `type IN ('opened', 'signal_attached', 'severity_changed', 'status_changed', 'deployment', 'investigation_queued', 'investigation_started', 'hypothesis_added', 'action_proposed', 'action_approved', 'action_executed', 'comment', 'feedback')`
+**Checks:** `type IN ('opened', 'signal_attached', 'severity_changed', 'status_changed', 'deployment', 'investigation_queued', 'investigation_started', 'investigation_finished', 'hypothesis_added', 'action_proposed', 'action_approved', 'action_executed', 'comment', 'feedback')`
 
 **Indexes:** `ix_incident_events_incident_id_ts` (incident_events.incident_id, incident_events.ts)
 
@@ -274,6 +297,44 @@
 | `created_at` | TIMESTAMP WITH TIME ZONE | no | `now()` |  |
 
 **Checks:** `expected_signals <@ ARRAY['metrics','logs','traces','events']::text[]`; `char_length(name) BETWEEN 1 AND 100`
+
+## `investigation_steps`
+
+| Column | Type | Null | Default | Key / reference |
+|---|---|---|---|---|
+| `id` | BIGINT | no | `None` | PK |
+| `investigation_id` | UUID | no |  | → `investigations.id` ON DELETE CASCADE |
+| `seq` | INTEGER | no |  |  |
+| `node` | TEXT | no |  |  |
+| `status` | TEXT | no |  |  |
+| `started_at` | TIMESTAMP WITH TIME ZONE | no |  |  |
+| `finished_at` | TIMESTAMP WITH TIME ZONE | yes |  |  |
+| `message` | TEXT | yes |  |  |
+| `data` | JSONB | no | `'{}'::jsonb` |  |
+
+**Checks:** `status IN ('running', 'succeeded', 'failed', 'skipped')`
+
+## `investigations`
+
+| Column | Type | Null | Default | Key / reference |
+|---|---|---|---|---|
+| `incident_id` | UUID | no |  | → `incidents.id` ON DELETE CASCADE |
+| `job_id` | UUID | yes |  | → `jobs.id` ON DELETE SET NULL |
+| `trigger` | TEXT | no |  |  |
+| `status` | TEXT | no |  |  |
+| `model` | TEXT | yes |  |  |
+| `prompt_version` | TEXT | yes |  |  |
+| `langgraph_thread_id` | TEXT | yes |  |  |
+| `started_at` | TIMESTAMP WITH TIME ZONE | yes |  |  |
+| `finished_at` | TIMESTAMP WITH TIME ZONE | yes |  |  |
+| `error` | TEXT | yes |  |  |
+| `stats` | JSONB | no | `'{}'::jsonb` |  |
+| `created_at` | TIMESTAMP WITH TIME ZONE | no | `now()` |  |
+| `id` | UUID | no | app: `uuid7()` | PK |
+
+**Checks:** `status IN ('queued', 'running', 'succeeded', 'degraded', 'failed', 'cancelled')`; `trigger IN ('auto', 'manual', 'reinvestigate')`
+
+**Indexes:** `ix_investigations_incident_id_created_at` (investigations.incident_id, investigations.created_at)
 
 ## `jobs`
 

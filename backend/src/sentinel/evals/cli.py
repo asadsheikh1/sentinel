@@ -34,6 +34,10 @@ def add_parser(sub: Any) -> None:
     run.add_argument("--repeats", type=int, default=3)
     run.add_argument("--resume", type=Path, help="an existing results folder to continue")
     run.add_argument("--no-fixtures", action="store_true")
+    run.add_argument(
+        "--no-evidence", action="store_true", help="don't wait for and save investigations"
+    )
+    run.add_argument("--label", default="detection", help="results folder suffix (e.g. evidence)")
     run.add_argument("--keep-host", action="store_true", help="leave the AVIRO host running")
     soak = ev_sub.add_parser("soak", help="fault-free load for the false-positive rate")
     soak.add_argument("--hours", type=float, default=2)
@@ -60,6 +64,7 @@ def _config(args: argparse.Namespace) -> Any:
         host_script=root / "evals" / "host" / "aviro-host.sh",
         locustfile=_locustfile(root),
         record_fixtures=not getattr(args, "no_fixtures", False),
+        collect_evidence=not getattr(args, "no_evidence", False),
     )
 
 
@@ -101,10 +106,10 @@ def run_eval(args: argparse.Namespace) -> int:
         config = json.loads((folder / "config.json").read_text())
     else:
         stamp = datetime.now(UTC).strftime("%Y-%m-%d")
-        folder = cfg.results_dir / f"{stamp}_{git_sha(root)[:8]}_detection"
+        folder = cfg.results_dir / f"{stamp}_{git_sha(root)[:8]}_{args.label}"
         folder.mkdir(parents=True, exist_ok=True)
         config = {
-            "suite": "detection",
+            "suite": args.label,
             "git_sha": git_sha(root),
             "aviro_sha": git_sha(root.parent / "aviro-shop"),
             "machine": _machine(),

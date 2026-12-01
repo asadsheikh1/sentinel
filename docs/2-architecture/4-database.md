@@ -104,9 +104,9 @@ erDiagram
 ### Investigation and evidence
 | Table | Key columns |
 |---|---|
-| `investigations` | id, incident_id, trigger (`auto`,`manual`,`reinvestigate`), status (`queued`,`running`,`succeeded`,`degraded`,`failed`,`cancelled`), model, prompt_version, started_at, finished_at, error, langgraph_thread_id, stats jsonb (tokens, llm_calls, rounds) |
+| `investigations` | id, incident_id, job_id, trigger (`auto`,`manual`,`reinvestigate`), status (`queued`,`running`,`succeeded`,`degraded`,`failed`,`cancelled`), model, prompt_version, started_at, finished_at, error, langgraph_thread_id, stats jsonb (tokens, llm_calls, rounds) |
 | `investigation_steps` | id bigserial, investigation_id, seq, node, status, started_at, finished_at, message, data jsonb. Used for the SSE stream |
-| `evidence` | id, incident_id, short_id (`E-n`, unique per incident), kind enum(`log_excerpt`,`error_group`,`metric_series`,`metric_comparison`,`trace`,`deployment`,`commit`,`diff`,`code_excerpt`,`similar_incident`,`test_result`), source jsonb (exact query, time range, SHA, for reproducibility), summary text, payload jsonb (redacted, ≤ 64 KB), suspicious_content bool, collected_by (`collector`,`followup`,`code_investigator`), created_at. Immutable |
+| `evidence` | id, incident_id, investigation_id, seq (shown as `E-n`, unique per incident), kind enum(`log_excerpt`,`error_group`,`metric_series`,`metric_comparison`,`trace`,`deployment`,`probe_history`,`telemetry_gap`,`change_event`,`affected_entities`,`commit`,`diff`,`code_excerpt`,`similar_incident`,`test_result`; the four after `deployment` added in Step 17), entity_id, source jsonb (exact query, time range, SHA, for reproducibility), summary text, payload jsonb (redacted, ≤ 64 KB), truncated bool, redactions jsonb, suspicious_content bool, collected_by (`collector`,`followup`,`code_investigator`), created_at. Immutable |
 | `hypotheses` | id, investigation_id, rank, title, mechanism, category, llm_confidence, evidence_score numeric, confidence_score numeric, suggested_next_check, status (`proposed`,`confirmed`,`rejected`), feedback_by, feedback_note |
 | `hypothesis_evidence` | hypothesis_id, evidence_id, relation (`supports`,`contradicts`) |
 | `code_findings` | id, investigation_id, repository_id, suspected_commit_sha, file_path, function, line_start, line_end, explanation, suggested_fix, suspicion_score |

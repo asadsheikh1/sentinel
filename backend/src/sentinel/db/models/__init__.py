@@ -29,6 +29,12 @@ from sentinel.db.models.integrations import (
     IntegrationSignalStatus,
     IntegrationStatus,
 )
+from sentinel.db.models.investigations import (
+    Evidence,
+    EvidenceKind,
+    Investigation,
+    InvestigationStep,
+)
 from sentinel.db.models.llm import LLM_ERROR_KINDS, LLMCall, LLMCallPayload
 from sentinel.db.models.platform import JOB_STATUSES, ActorType, AuditLog, Job
 
@@ -47,6 +53,8 @@ __all__ = [
     "ErrorGroup",
     "Event",
     "EventType",
+    "Evidence",
+    "EvidenceKind",
     "HealthCheck",
     "Incident",
     "IncidentEntity",
@@ -58,6 +66,8 @@ __all__ = [
     "IntegrationKind",
     "IntegrationSignalStatus",
     "IntegrationStatus",
+    "Investigation",
+    "InvestigationStep",
     "Job",
     "LLMCall",
     "LLMCallPayload",

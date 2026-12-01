@@ -59,6 +59,7 @@ EVENT_TYPES = (
     "deployment",
     "investigation_queued",
     "investigation_started",
+    "investigation_finished",
     "hypothesis_added",
     "action_proposed",
     "action_approved",

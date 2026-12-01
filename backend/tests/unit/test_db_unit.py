@@ -24,6 +24,9 @@ def test_readyz_returns_503_when_database_is_down() -> None:
 
 def test_all_tables_registered() -> None:
     assert set(Base.metadata.tables) == {
+        "investigations",
+        "investigation_steps",
+        "evidence",
         "users",
         "sessions",
         "api_keys",

@@ -87,6 +87,16 @@ class SentinelClient:
         result: dict[str, Any] = self.json("GET", f"/api/v1/incidents/{incident_id}")
         return result
 
+    def investigations(self, incident_id: str) -> list[dict[str, Any]]:
+        result: list[dict[str, Any]] = self.json(
+            "GET", f"/api/v1/incidents/{incident_id}/investigations"
+        )
+        return result
+
+    def evidence(self, incident_id: str) -> list[dict[str, Any]]:
+        result: list[dict[str, Any]] = self.json("GET", f"/api/v1/incidents/{incident_id}/evidence")
+        return result
+
     def signals_since(self, since: datetime, **params: Any) -> list[dict[str, Any]]:
         result: list[dict[str, Any]] = self.json(
             "GET", "/api/v1/signals", params={"since": since.isoformat(), "limit": 500, **params}

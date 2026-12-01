@@ -1,0 +1,337 @@
+{
+  "summary": {
+    "runs": 16,
+    "invalid_runs": 0,
+    "incidents_true_positive": 13,
+    "incidents_false_positive": 4,
+    "incidents_outside_environment": 0,
+    "precision": 0.7647,
+    "recall": 0.7143,
+    "recall_across_repeats": {
+      "mean": 0.7143,
+      "min": 0.7143,
+      "max": 0.7143
+    },
+    "detected_after_deadline": 1,
+    "ttd_s": {
+      "median": 67.8,
+      "p90": 107.5,
+      "max": 132.5
+    },
+    "false_positives_per_hour": 0.0,
+    "fault_free_hours": 0.167,
+    "grouping_accuracy": 0.5714,
+    "origin_accuracy": 0.0,
+    "gap_classification_accuracy": 1.0,
+    "gap_without_service_incident": 1.0
+  },
+  "per_scenario": {
+    "S01": {
+      "runs": 1,
+      "invalid_runs": 0,
+      "detected": 1,
+      "ttd_s": [
+        107.5
+      ],
+      "true_positives": [
+        1
+      ],
+      "false_positives": [
+        1
+      ],
+      "grouping_correct": 0,
+      "origin_correct": null,
+      "gap_correct": null
+    },
+    "S02": {
+      "runs": 1,
+      "invalid_runs": 0,
+      "detected": 0,
+      "ttd_s": [],
+      "true_positives": [
+        0
+      ],
+      "false_positives": [
+        1
+      ],
+      "grouping_correct": 0,
+      "origin_correct": null,
+      "gap_correct": null
+    },
+    "S03": {
+      "runs": 1,
+      "invalid_runs": 0,
+      "detected": 0,
+      "ttd_s": [],
+      "true_positives": [
+        0
+      ],
+      "false_positives": [
+        0
+      ],
+      "grouping_correct": 0,
+      "origin_correct": null,
+      "gap_correct": null
+    },
+    "S04": {
+      "runs": 1,
+      "invalid_runs": 0,
+      "detected": 1,
+      "ttd_s": [
+        73.3
+      ],
+      "true_positives": [
+        1
+      ],
+      "false_positives": [
+        0
+      ],
+      "grouping_correct": 1,
+      "origin_correct": null,
+      "gap_correct": null
+    },
+    "S05": {
+      "runs": 1,
+      "invalid_runs": 0,
+      "detected": 1,
+      "ttd_s": [
+        62.1
+      ],
+      "true_positives": [
+        1
+      ],
+      "false_positives": [
+        0
+      ],
+      "grouping_correct": 1,
+      "origin_correct": 0,
+      "gap_correct": null
+    },
+    "S06": {
+      "runs": 1,
+      "invalid_runs": 0,
+      "detected": 1,
+      "ttd_s": [
+        45.6
+      ],
+      "true_positives": [
+        1
+      ],
+      "false_positives": [
+        0
+      ],
+      "grouping_correct": 1,
+      "origin_correct": null,
+      "gap_correct": null
+    },
+    "S07": {
+      "runs": 1,
+      "invalid_runs": 0,
+      "detected": 1,
+      "ttd_s": [
+        68.9
+      ],
+      "true_positives": [
+        1
+      ],
+      "false_positives": [
+        1
+      ],
+      "grouping_correct": 0,
+      "origin_correct": null,
+      "gap_correct": null
+    },
+    "S08": {
+      "runs": 1,
+      "invalid_runs": 0,
+      "detected": 0,
+      "ttd_s": [],
+      "true_positives": [
+        0
+      ],
+      "false_positives": [
+        0
+      ],
+      "grouping_correct": 0,
+      "origin_correct": null,
+      "gap_correct": null
+    },
+    "S09": {
+      "runs": 1,
+      "invalid_runs": 0,
+      "detected": 1,
+      "ttd_s": [
+        76.1
+      ],
+      "true_positives": [
+        1
+      ],
+      "false_positives": [
+        0
+      ],
+      "grouping_correct": 1,
+      "origin_correct": null,
+      "gap_correct": null
+    },
+    "S10": {
+      "runs": 1,
+      "invalid_runs": 0,
+      "detected": 1,
+      "ttd_s": [
+        65.1
+      ],
+      "true_positives": [
+        1
+      ],
+      "false_positives": [
+        0
+      ],
+      "grouping_correct": 1,
+      "origin_correct": null,
+      "gap_correct": null
+    },
+    "S11": {
+      "runs": 1,
+      "invalid_runs": 0,
+      "detected": 0,
+      "ttd_s": [],
+      "true_positives": [
+        0
+      ],
+      "false_positives": [
+        1
+      ],
+      "grouping_correct": 0,
+      "origin_correct": null,
+      "gap_correct": null
+    },
+    "S12": {
+      "runs": 1,
+      "invalid_runs": 0,
+      "detected": 1,
+      "ttd_s": [
+        66.6
+      ],
+      "true_positives": [
+        1
+      ],
+      "false_positives": [
+        0
+      ],
+      "grouping_correct": 1,
+      "origin_correct": 0,
+      "gap_correct": null
+    },
+    "S13": {
+      "runs": 1,
+      "invalid_runs": 0,
+      "detected": 1,
+      "ttd_s": [
+        56.0
+      ],
+      "true_positives": [
+        1
+      ],
+      "false_positives": [
+        0
+      ],
+      "grouping_correct": 1,
+      "origin_correct": 0,
+      "gap_correct": null
+    },
+    "S14": {
+      "runs": 1,
+      "invalid_runs": 0,
+      "detected": 0,
+      "ttd_s": [
+        300.8
+      ],
+      "true_positives": [
+        1
+      ],
+      "false_positives": [
+        0
+      ],
+      "grouping_correct": 1,
+      "origin_correct": 0,
+      "gap_correct": null
+    },
+    "S15": {
+      "runs": 1,
+      "invalid_runs": 0,
+      "detected": 0,
+      "ttd_s": [],
+      "true_positives": [
+        0
+      ],
+      "false_positives": [
+        0
+      ],
+      "grouping_correct": 0,
+      "origin_correct": null,
+      "gap_correct": 1
+    },
+    "S16": {
+      "runs": 1,
+      "invalid_runs": 0,
+      "detected": 1,
+      "ttd_s": [
+        132.5
+      ],
+      "true_positives": [
+        3
+      ],
+      "false_positives": [
+        0
+      ],
+      "grouping_correct": 0,
+      "origin_correct": null,
+      "gap_correct": 1
+    }
+  },
+  "integration_time_to_first_data_s": {
+    "app": 99.3,
+    "host": 74.9,
+    "check": 27.4
+  },
+  "evidence": {
+    "runs": 16,
+    "runs_requiring_evidence": 13,
+    "mean_coverage": 0.7692,
+    "runs_fully_covered": 10,
+    "per_kind": {
+      "deployment": {
+        "required_in": 7,
+        "present_in": 4
+      },
+      "error_group": {
+        "required_in": 8,
+        "present_in": 6
+      },
+      "log_excerpt": {
+        "required_in": 5,
+        "present_in": 5
+      },
+      "metric_comparison": {
+        "required_in": 7,
+        "present_in": 5
+      },
+      "metric_series": {
+        "required_in": 3,
+        "present_in": 3
+      },
+      "trace": {
+        "required_in": 3,
+        "present_in": 2
+      }
+    },
+    "incidents": 11,
+    "incidents_investigated": 11,
+    "collector_success_rate": 1.0,
+    "collector_runs": 80,
+    "seconds_to_evidence": {
+      "median": 90.3,
+      "max": 90.4
+    }
+  }
+}
