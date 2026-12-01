@@ -58,7 +58,7 @@ build: ## Build the frontend bundle and the API image
 	$(FRONTEND) npm run build
 	podman build -t localhost/sentinel-api:dev -f backend/Containerfile .
 
-up: ## Build, apply migrations and start Postgres + API in Podman (data volume is kept)
+up: ## Build, apply migrations and start Postgres, API and worker in Podman (data volume is kept)
 	$(COMPOSE) build
 	@# podman-compose only recreates a container when its *config* changes, not its image,
 	@# so force it: otherwise `migrate` and `api` keep running the previous build.
@@ -80,7 +80,7 @@ obs-ps: ## Status of the telemetry stores
 obs-stats: ## Memory use of the telemetry stores (budget 2.5 GB)
 	podman stats --no-stream --format '{{.Name}}\t{{.MemUsage}}' | grep -E 'prometheus|alertmanager|loki|jaeger'
 
-stack-up: ## Start everything: Postgres, API, telemetry stores, gateway (ingest on :4319)
+stack-up: ## Start everything: Postgres, API, worker, telemetry stores, gateway (ingest on :4319)
 	$(COMPOSE_OBS) build
 	$(COMPOSE_OBS) up -d --force-recreate
 	$(WAIT_MIGRATE)
@@ -93,6 +93,7 @@ stack-up-fast: ## Same, with short health intervals (used by test-gateway)
 	SENTINEL_ERROR_POLL_INTERVAL_S=3 SENTINEL_ERROR_POLL_LAG_S=5 SENTINEL_ERROR_GROUP_QUIET_S=60 \
 	SENTINEL_CORRELATION_INTERVAL_S=2 SENTINEL_DEPENDENCY_DISCOVERY_INTERVAL_S=5 SENTINEL_MITIGATE_AFTER_S=20 \
 	SENTINEL_ALERT_RECONCILE_INTERVAL_S=10 SENTINEL_LOGIN_RATE_LIMIT_PER_MINUTE=60 \
+	SENTINEL_INVESTIGATION_DELAY_S=5 \
 	$(COMPOSE_OBS) up -d --force-recreate
 	$(WAIT_MIGRATE)
 

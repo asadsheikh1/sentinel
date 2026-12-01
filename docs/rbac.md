@@ -55,6 +55,8 @@ Machine keys (`X-Sentinel-Key`) carry scopes, never user permissions.
 | GET | `/api/v1/incidents/{incident_id}` | `incidents:read` | viewer, responder, approver, admin |
 | PATCH | `/api/v1/incidents/{incident_id}` | `incidents:write` | responder, approver, admin |
 | POST | `/api/v1/incidents/{incident_id}/comments` | `incidents:write` | responder, approver, admin |
+| GET | `/api/v1/incidents/{incident_id}/evidence` | `incidents:read` | viewer, responder, approver, admin |
+| GET | `/api/v1/incidents/{incident_id}/investigations` | `incidents:read` | viewer, responder, approver, admin |
 | GET | `/api/v1/incidents/{incident_id}/timeline` | `incidents:read` | viewer, responder, approver, admin |
 | POST | `/api/v1/ingest/alertmanager` | API key scope `alerts:write` | API keys only |
 | POST | `/api/v1/ingest/deployments` | API key scope `deployments:write` | API keys only |

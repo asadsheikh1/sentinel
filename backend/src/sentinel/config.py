@@ -134,6 +134,16 @@ class Settings(BaseSettings):
     correlation_window_s: float = Field(default=900.0, gt=0)  # same incident if within
     deploy_lookback_s: float = Field(default=3600.0, gt=0)  # nearest deployment before
     mitigate_after_s: float = Field(default=300.0, ge=0)  # all signals resolved this long
+    # Investigations (Step 17): the job waits this long after the incident opens, so
+    # related signals are grouped and the change shows in the telemetry.
+    investigation_delay_s: float = Field(default=90.0, ge=0)
+    collector_timeout_s: float = Field(default=60.0, gt=0, le=600)
+    worker_concurrency: int = Field(default=2, ge=1, le=16)
+    worker_poll_interval_s: float = Field(default=5.0, gt=0)
+    worker_heartbeat_s: float = Field(default=10.0, gt=0)
+    worker_stale_after_s: float = Field(default=120.0, gt=0)
+    worker_job_timeout_s: float = Field(default=900.0, gt=0)
+    jobs_retention_days: int = Field(default=14, ge=1)
     loki_url: str = "http://127.0.0.1:3100"
     jaeger_url: str = "http://127.0.0.1:16686"
     telemetry_timeout_s: float = Field(default=10.0, gt=0, le=60)

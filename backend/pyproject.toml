@@ -111,7 +111,7 @@ fail_under = 85
 root_package = "sentinel"
 
 [[tool.importlinter.contracts]]
-name = "Layering: cli -> evals -> api -> ingestion -> detection -> incidents -> checks -> integrations -> events -> llm -> telemetry -> prober -> auth -> security -> db -> log -> config"
+name = "Layering: cli -> evals -> api -> ingestion -> detection -> incidents -> evidence -> checks -> integrations -> events -> llm -> telemetry -> prober -> auth -> security -> jobs -> db -> log -> config"
 type = "layers"
 layers = [
   "sentinel.cli",
@@ -120,6 +120,7 @@ layers = [
   "sentinel.ingestion",
   "sentinel.detection",
   "sentinel.incidents",
+  "sentinel.evidence",
   "sentinel.checks",
   "sentinel.integrations",
   "sentinel.events",
@@ -128,6 +129,7 @@ layers = [
   "sentinel.prober",
   "sentinel.auth",
   "sentinel.security",
+  "sentinel.jobs",
   "sentinel.db",
   "sentinel.log",
   "sentinel.config",
@@ -153,4 +155,14 @@ forbidden_modules = [
   "sentinel.ingestion",
   "sentinel.api",
   "sentinel.evals",
+  "sentinel.evidence",
+  "sentinel.jobs",
 ]
+
+# Evidence collection is deterministic: no model is involved in gathering what the
+# model will later reason over (architecture: "evidence first, then reasoning").
+[[tool.importlinter.contracts]]
+name = "Evidence collection and the job queue use no LLM"
+type = "forbidden"
+source_modules = ["sentinel.evidence", "sentinel.jobs"]
+forbidden_modules = ["sentinel.llm"]

@@ -1,6 +1,6 @@
 # Evaluation suite
 
-How well SENTINEL detects real faults in a real system, measured, not claimed ([testing and evaluation design](../docs/3-quality/1-testing-and-evaluation.md)). Step 16 measures **detection**. The AI steps (root cause, from Step 18) are scored on the same scenarios later, with the `ground_truth` already in each file.
+How well SENTINEL detects real faults in a real system, measured, not claimed ([testing and evaluation design](../docs/3-quality/1-testing-and-evaluation.md)). Step 16 measures **detection**. Step 17 adds **evidence coverage**: whether each incident's investigation gathered the evidence kinds its scenario needs. The AI steps (root cause, from Step 18) are scored on the same scenarios later, with the `ground_truth` already in each file.
 
 | Folder | What |
 |---|---|
@@ -8,6 +8,7 @@ How well SENTINEL detects real faults in a real system, measured, not claimed ([
 | `host/` | The **AVIRO host**: a disposable Ubuntu 24.04 machine running AVIRO in its own container engine, on its own disk |
 | `results/<date>_<sha>_detection/` | Committed results. `config.json` (git SHA, machine, settings), `per_run.jsonl` (every run), `metrics.json`, `report.md` |
 | `fixtures/<scenario>/run<n>.json.gz` | The telemetry around each fault (Loki, Prometheus, Jaeger responses), recorded for replay by later steps. Gzip-compressed: `FixtureTelemetryAdapter` reads and writes `.gz` paths. `run1` was re-recorded on 2026-11-28/29 after the Jaeger fix and has traces for every scenario that names a service (S08, S15 and S16 name none). Most `run2`/`run3` files have no traces: Jaeger was crashing when they were recorded |
+| `fixtures/<scenario>/run<n>.evidence.json.gz` | From Step 17: each matching incident as the API returned it, its investigations (with every collector's outcome) and its evidence items. What Step 18's analysis is replayed on |
 
 ## The environment
 
@@ -36,8 +37,9 @@ The harness is only an API client of SENTINEL. It never reads SENTINEL's databas
    - 60 s to settle.
 2. **Inject** the scenario's steps. The fault start is when the first step begins.
 3. **Observe** for `observe_s`, then read every incident and telemetry gap SENTINEL opened since the fault start.
-4. **Record fixtures** for the window, then **recover**, return to the baseline, and wait (at most 15 minutes) until nothing about the environment is firing.
-5. **Close** that run's incidents through the API: true positives are resolved and closed, anything else is marked a false positive. So one run can't leak into the next.
+4. **Collect evidence** (unless `--no-evidence`): for each matching incident, wait for its investigation (at most 7 minutes), then save the incident, its investigations and its evidence through the API, and score coverage.
+5. **Record fixtures** for the window, then **recover**, return to the baseline, and wait (at most 15 minutes) until nothing about the environment is firing.
+6. **Close** that run's incidents through the API: true positives are resolved and closed, anything else is marked a false positive. So one run can't leak into the next.
 
 A run that fails inside the harness (not inside SENTINEL) is recorded with its error, counted as **invalid** and not scored. The report shows it.
 
@@ -55,6 +57,8 @@ Defined in [`sentinel/evals/metrics.py`](../backend/src/sentinel/evals/metrics.p
 | Origin accuracy | S05, S12, S13, S14: the incident's primary entity is the expected origin |
 | Gap classification accuracy | S15, S16: a telemetry gap with the expected classification and severity |
 
+| Evidence coverage | The share of the scenario's `ground_truth.evidence_kinds` present in the evidence of any matching incident (in the environment, involving an expected entity). Negatives, S15 and S16 require none and aren't scored. Also: runs fully covered, coverage per kind, collector success rate, and time from detection to evidence |
+
 Incidents about anything else on the same SENTINEL (other integrations in a dev database) are counted separately and excluded.
 
 ## Running it
@@ -68,6 +72,8 @@ make eval-soak RESUME=evals/results/<folder> HOURS=2
 make eval-report RESUME=evals/results/<folder>
 make eval-host-down
 ```
+
+`sentinel eval run --label evidence` names the results folder `<date>_<sha>_evidence` (the default label is `detection`).
 
 `RESUME=` continues an interrupted suite: runs already in `per_run.jsonl` are skipped. Results are written after every run.
 

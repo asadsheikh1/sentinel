@@ -13,8 +13,16 @@ from sentinel.api.routers.ingest import SignalOut
 from sentinel.api.security import actor_for, require
 from sentinel.auth.permissions import Permission
 from sentinel.auth.service import SessionPrincipal
-from sentinel.db.models import Deployment, Incident, IncidentStatus, Severity
+from sentinel.db.models import (
+    Deployment,
+    Incident,
+    IncidentStatus,
+    Investigation,
+    InvestigationStep,
+    Severity,
+)
 from sentinel.detection.signals import as_dict
+from sentinel.evidence import store as evidence_store
 from sentinel.incidents import service
 from sentinel.incidents.lifecycle import InvalidTransitionError
 from sentinel.security import audit
@@ -70,12 +78,62 @@ class DeploymentRef(BaseModel):
     source: str
 
 
+class InvestigationOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: uuid.UUID
+    trigger: str
+    status: str
+    started_at: datetime | None
+    finished_at: datetime | None
+    error: str | None
+    stats: dict[str, Any]
+    created_at: datetime
+
+
+class InvestigationStepOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    seq: int
+    node: str
+    status: str
+    started_at: datetime
+    finished_at: datetime | None
+    message: str | None
+    data: dict[str, Any]
+
+
+class InvestigationDetail(InvestigationOut):
+    steps: list[InvestigationStepOut]
+
+
+class EvidenceOut(BaseModel):
+    """One evidence item. ``payload`` is a redacted, size-capped snapshot."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    id: uuid.UUID
+    short_id: str
+    seq: int
+    kind: str
+    summary: str
+    entity_id: uuid.UUID | None
+    investigation_id: uuid.UUID | None
+    source: dict[str, Any]
+    payload: Any
+    truncated: bool
+    redactions: dict[str, int]
+    suspicious_content: bool
+    collected_by: str
+    created_at: datetime
+
+
 class IncidentDetail(IncidentOut):
     summary: str | None
     entities: list[EntityRef]
     signals: list[AttachedSignal]
     suspected_deployment: DeploymentRef | None
-    investigation: None = None  # the investigator arrives in Step 17
+    investigation: InvestigationOut | None = None  # the latest one
 
 
 class TimelineEventOut(BaseModel):
@@ -144,6 +202,12 @@ async def list_incidents(
 @router.get("/{incident_id}", response_model=IncidentDetail)
 async def get_incident(incident_id: uuid.UUID, db: DbSession, _: Viewer) -> IncidentDetail:
     incident = await _get(db, incident_id)
+    latest = await db.scalar(
+        select(Investigation)
+        .where(Investigation.incident_id == incident.id)
+        .order_by(Investigation.created_at.desc())
+        .limit(1)
+    )
     deployment = (
         await db.get(Deployment, incident.suspected_deployment_id)
         if incident.suspected_deployment_id
@@ -161,6 +225,7 @@ async def get_incident(incident_id: uuid.UUID, db: DbSession, _: Viewer) -> Inci
             for s, r in await service.signals_of(db, incident.id)
         ],
         suspected_deployment=DeploymentRef.model_validate(deployment) if deployment else None,
+        investigation=InvestigationOut.model_validate(latest) if latest else None,
     )
 
 
@@ -213,3 +278,47 @@ async def add_comment(
     incident = await _get(db, incident_id)
     event = await service.comment(db, incident, body.text, actor=service.user_actor(who.user.id))
     return TimelineEventOut.model_validate(event)
+
+
+@router.get("/{incident_id}/evidence", response_model=list[EvidenceOut])
+async def list_evidence(
+    incident_id: uuid.UUID,
+    db: DbSession,
+    _: Viewer,
+    kind: Annotated[str | None, Query(max_length=40)] = None,
+) -> list[EvidenceOut]:
+    """Every evidence item of the incident, in ``E-n`` order (optionally one kind)."""
+    incident = await _get(db, incident_id)
+    rows = await evidence_store.of_incident(db, incident.id)
+    return [EvidenceOut.model_validate(e) for e in rows if kind is None or e.kind == kind]
+
+
+@router.get("/{incident_id}/investigations", response_model=list[InvestigationDetail])
+async def list_investigations(
+    incident_id: uuid.UUID, db: DbSession, _: Viewer
+) -> list[InvestigationDetail]:
+    """The incident's investigations, newest first, each with its steps."""
+    incident = await _get(db, incident_id)
+    investigations = (
+        await db.scalars(
+            select(Investigation)
+            .where(Investigation.incident_id == incident.id)
+            .order_by(Investigation.created_at.desc())
+        )
+    ).all()
+    out = []
+    for inv in investigations:
+        steps = (
+            await db.scalars(
+                select(InvestigationStep)
+                .where(InvestigationStep.investigation_id == inv.id)
+                .order_by(InvestigationStep.seq)
+            )
+        ).all()
+        out.append(
+            InvestigationDetail(
+                **InvestigationOut.model_validate(inv).model_dump(),
+                steps=[InvestigationStepOut.model_validate(s) for s in steps],
+            )
+        )
+    return out

@@ -69,9 +69,11 @@ class Selector:
     environment: str | None = None
     host: str | None = None
     integration_id: uuid.UUID | None = None
+    container: str | None = None
+    check_id: uuid.UUID | None = None  # a health check (probe metrics)
 
     def __post_init__(self) -> None:
-        for name in ("service", "namespace", "environment", "host"):
+        for name in ("service", "namespace", "environment", "host", "container"):
             value = getattr(self, name)
             if value is not None:
                 check_value(name, value)
@@ -86,6 +88,8 @@ class Selector:
             "deployment_environment_name": self.environment,
             "host_name": self.host,
             "sentinel_integration_id": str(self.integration_id) if self.integration_id else None,
+            "container_name": self.container,
+            "sentinel_check_id": str(self.check_id) if self.check_id else None,
         }
         return {k: v for k, v in pairs.items() if v is not None}
 

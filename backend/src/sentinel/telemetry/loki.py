@@ -30,6 +30,9 @@ KEEP_LABELS = (
     "trace_id",
     "span_id",
     "exc_type",
+    "container_name",
+    "systemd_unit",
+    "syslog_identifier",
 )
 MAX_FILTER_CHARS = 200
 # What the error poller needs on top: where it was raised and logged, and by what.
@@ -40,9 +43,6 @@ ERROR_LABELS = (
     "code_file_path",
     "code_function_name",
     "scope_name",
-    "container_name",
-    "systemd_unit",
-    "syslog_identifier",
     "sentinel_integration_kind",
 )
 MAX_STACK_CHARS = 16_000

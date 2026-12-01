@@ -11,7 +11,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any
 
-from sentinel.evals import metrics
+from sentinel.evals import evidence, metrics
 
 
 def _dt(value: str) -> datetime:
@@ -46,6 +46,8 @@ def build_metrics(folder: Path) -> dict[str, Any]:
             "time_to_first_data_s"
         ),
     }
+    if any(r.get("evidence") for r in latest.values()):
+        result["evidence"] = evidence.summarise(list(latest.values()))
     (folder / "metrics.json").write_text(json.dumps(result, indent=2) + "\n")
     (folder / "report.md").write_text(render_report(config, result, list(latest.values())))
     return result
@@ -109,6 +111,8 @@ def render_report(
             f"| {_fmt(p['origin_correct'])} | {_fmt(p['gap_correct'])} |"
             + (f" ⚠ {p['invalid_runs']} invalid" if p["invalid_runs"] else "")
         )
+    if ev := result.get("evidence"):
+        lines += _evidence_section(ev, runs)
     lines += [
         "",
         "## Runs",
@@ -132,3 +136,41 @@ def render_report(
             f"| {', '.join(names) or '-'} | {notes or ''} |"
         )
     return "\n".join(lines) + "\n"
+
+
+def _evidence_section(ev: dict[str, Any], runs: list[dict[str, Any]]) -> list[str]:
+    ste = ev["seconds_to_evidence"]
+    lines = [
+        "",
+        "## Evidence (Step 17)",
+        "",
+        "| Metric | Value |",
+        "|---|---|",
+        f"| Mean coverage of required evidence kinds | {_fmt(ev['mean_coverage'], True)} "
+        f"({ev['runs_fully_covered']} of {ev['runs_requiring_evidence']} runs fully covered) |",
+        f"| Incidents investigated | {ev['incidents_investigated']} of {ev['incidents']} |",
+        f"| Collector success rate | {_fmt(ev['collector_success_rate'], True)} "
+        f"({ev['collector_runs']} collector runs) |",
+        f"| Detection to evidence (median / max) | {_fmt(ste['median'])} s / {_fmt(ste['max'])} s |",
+        "",
+        "| Evidence kind | Present / required |",
+        "|---|---|",
+    ]
+    for kind, n in ev["per_kind"].items():
+        lines.append(f"| {kind} | {n['present_in']} / {n['required_in']} |")
+    lines += ["", "| Scenario | Repeat | Required | Missing | Incidents (evidence kinds) |",
+              "|---|---|---|---|---|"]  # fmt: skip
+    for r in sorted(runs, key=lambda r: (r["scenario"], r["repeat"])):
+        e = r.get("evidence")
+        if not e:
+            continue
+        detail = "; ".join(
+            f"{d['ref']} {d['status'] or 'not finished'}: "
+            + ", ".join(f"{k} {n}" for k, n in sorted(d["kinds"].items()))
+            for d in e["incidents_detail"]
+        )
+        lines.append(
+            f"| {r['scenario']} | {r['repeat']} | {', '.join(e['required']) or '-'} "
+            f"| {', '.join(e['missing']) or '-'} | {detail or 'no incident'} |"
+        )
+    return lines

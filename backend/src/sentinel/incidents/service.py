@@ -222,7 +222,8 @@ async def open_incident(
 
     await link_deployment(db, incident, settings=settings, now=now)
 
-    if await investigation.enqueue(db, incident.id, trigger="auto"):
+    delay = timedelta(seconds=settings.investigation_delay_s)
+    if await investigation.enqueue(db, incident.id, trigger="auto", delay=delay, now=now):
         db.add(_event(incident, "investigation_queued", SYSTEM, {"trigger": "auto"}, now))
     await db.flush()
     log.info("incident_opened", incident=incident.ref, severity=incident.severity.value)

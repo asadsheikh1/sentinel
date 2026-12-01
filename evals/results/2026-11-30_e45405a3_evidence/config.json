@@ -1,0 +1,50 @@
+{
+  "suite": "evidence",
+  "git_sha": "e45405a31fd209eb8b358abaa9875fc4026c9fcf",
+  "aviro_sha": "2fd29930207202e85f4dfb72df1cbd6aefcd43fa",
+  "machine": "Apple M4, 24 GB, Darwin 25.6.0",
+  "started_at": "2026-11-30T21:28:27+00:00",
+  "scenarios": [
+    "S01",
+    "S02",
+    "S03",
+    "S04",
+    "S05",
+    "S06",
+    "S07",
+    "S08",
+    "S09",
+    "S10",
+    "S11",
+    "S12",
+    "S13",
+    "S14",
+    "S15",
+    "S16"
+  ],
+  "repeats": 1,
+  "settings": {
+    "correlation_window_s": 900.0,
+    "mitigate_after_s": 300.0,
+    "error_poll_interval_s": 30.0
+  },
+  "environments": [
+    {
+      "time_to_first_data_s": {
+        "app": 99.3,
+        "host": 74.9,
+        "check": 27.4
+      },
+      "at": "2026-11-30T21:30:34+00:00"
+    }
+  ],
+  "environment": {
+    "time_to_first_data_s": {
+      "app": 99.3,
+      "host": 74.9,
+      "check": 27.4
+    },
+    "at": "2026-11-30T21:30:34+00:00"
+  },
+  "ended_at": "2026-12-01T00:51:38+00:00"
+}

@@ -30,6 +30,9 @@ class Template(StrEnum):
     ERROR_RATIO = "error_ratio"
     LATENCY_P95 = "latency_p95"
     LATENCY_P99 = "latency_p99"
+    PROCESS_CPU = "process_cpu"  # a host's busiest processes
+    PROCESS_MEMORY = "process_memory"
+    CONTAINER_RESTARTS = "container_restarts"
     SERIES = "series"  # a named metric, raw
 
 
@@ -53,6 +56,16 @@ _EXPR = {
     Template.LATENCY_P99: (
         "histogram_quantile(0.99, sum by (service_name, le) "
         "(rate(http_server_request_duration_seconds_bucket{{{m}}}[5m])))"
+    ),
+    Template.PROCESS_CPU: (
+        "topk(5, sum by (process_executable_name) "
+        "(rate(process_cpu_time_seconds_total{{{m}}}[5m])))"
+    ),
+    Template.PROCESS_MEMORY: (
+        "topk(5, sum by (process_executable_name) (process_memory_usage_bytes{{{m}}}))"
+    ),
+    Template.CONTAINER_RESTARTS: (
+        "sum by (container_name) (increase(container_restarts_total{{{m}}}[10m]))"
     ),
 }
 

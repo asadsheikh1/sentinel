@@ -399,6 +399,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/incidents/{incident_id}/evidence": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Evidence
+         * @description Every evidence item of the incident, in ``E-n`` order (optionally one kind).
+         */
+        get: operations["list_evidence_api_v1_incidents__incident_id__evidence_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/incidents/{incident_id}/investigations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Investigations
+         * @description The incident's investigations, newest first, each with its steps.
+         */
+        get: operations["list_investigations_api_v1_incidents__incident_id__investigations_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/incidents/{incident_id}/timeline": {
         parameters: {
             query?: never;
@@ -1324,6 +1364,50 @@ export interface components {
          * @enum {string}
          */
         EventType: "deployment" | "alert" | "checkin" | "cloud_change" | "probe_state" | "integration_status" | "push" | "workflow_run";
+        /**
+         * EvidenceOut
+         * @description One evidence item. ``payload`` is a redacted, size-capped snapshot.
+         */
+        EvidenceOut: {
+            /** Collected By */
+            collected_by: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Entity Id */
+            entity_id: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Investigation Id */
+            investigation_id: string | null;
+            /** Kind */
+            kind: string;
+            /** Payload */
+            payload: unknown;
+            /** Redactions */
+            redactions: {
+                [key: string]: number;
+            };
+            /** Seq */
+            seq: number;
+            /** Short Id */
+            short_id: string;
+            /** Source */
+            source: {
+                [key: string]: unknown;
+            };
+            /** Summary */
+            summary: string;
+            /** Suspicious Content */
+            suspicious_content: boolean;
+            /** Truncated */
+            truncated: boolean;
+        };
         /** GitHubResult */
         GitHubResult: {
             /** Event */
@@ -1366,8 +1450,7 @@ export interface components {
              * Format: uuid
              */
             id: string;
-            /** Investigation */
-            investigation?: null;
+            investigation?: components["schemas"]["InvestigationOut"] | null;
             /**
              * Last Signal At
              * Format: date-time
@@ -1557,6 +1640,84 @@ export interface components {
             expected_signals?: ("metrics" | "logs" | "traces" | "events")[] | null;
             /** Name */
             name?: string | null;
+        };
+        /** InvestigationDetail */
+        InvestigationDetail: {
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Error */
+            error: string | null;
+            /** Finished At */
+            finished_at: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Started At */
+            started_at: string | null;
+            /** Stats */
+            stats: {
+                [key: string]: unknown;
+            };
+            /** Status */
+            status: string;
+            /** Steps */
+            steps: components["schemas"]["InvestigationStepOut"][];
+            /** Trigger */
+            trigger: string;
+        };
+        /** InvestigationOut */
+        InvestigationOut: {
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Error */
+            error: string | null;
+            /** Finished At */
+            finished_at: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Started At */
+            started_at: string | null;
+            /** Stats */
+            stats: {
+                [key: string]: unknown;
+            };
+            /** Status */
+            status: string;
+            /** Trigger */
+            trigger: string;
+        };
+        /** InvestigationStepOut */
+        InvestigationStepOut: {
+            /** Data */
+            data: {
+                [key: string]: unknown;
+            };
+            /** Finished At */
+            finished_at: string | null;
+            /** Message */
+            message: string | null;
+            /** Node */
+            node: string;
+            /** Seq */
+            seq: number;
+            /**
+             * Started At
+             * Format: date-time
+             */
+            started_at: string;
+            /** Status */
+            status: string;
         };
         /** InviteOut */
         InviteOut: {
@@ -2661,6 +2822,70 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TimelineEventOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_evidence_api_v1_incidents__incident_id__evidence_get: {
+        parameters: {
+            query?: {
+                kind?: string | null;
+            };
+            header?: never;
+            path: {
+                incident_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EvidenceOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_investigations_api_v1_incidents__incident_id__investigations_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                incident_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InvestigationDetail"][];
                 };
             };
             /** @description Validation Error */
