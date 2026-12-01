@@ -1,7 +1,7 @@
 # Step 17 report: job queue and deterministic evidence collection
 
 **Status:** ✅ built and tested. Evidence collection was run for real on S01–S16 (1 repeat), with the worker in the stack. Every incident that was opened was investigated, and each of those incidents had all of its required evidence. The 3 scenarios that weren't covered are the ones detection misses (Step 16 findings), so no investigation ran for them.
-**PR:** to be added.
+**PR:** [PR #20](https://github.com/asadsheikh1/sentinel/pull/20).
 **Date:** 2026-12-01
 
 ## What was built
